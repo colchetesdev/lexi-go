@@ -14,7 +14,7 @@ export default function Header(){
     const insets = useSafeAreaInsets();
 
     return(
-        <View style={[styles.container, liquidGlass, { paddingTop: insets.top, height: 64 + insets.top }]}>
+        <View style={[styles.container, liquidGlass, { paddingTop: insets.top, height: 64 + Math.ceil(insets.top / 4) * 4 }]}>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("goHome")} style={styles.textContainer} onPress={() => navigation.navigate("Home")}>
                 <BookOpenText color="#FFF" size={20} strokeWidth={2.2}/>
                 <Text style={styles.title}>LexiGo</Text>

@@ -15,6 +15,7 @@ import { categoryLabels } from "../../data/wordCatalog";
 import { recordHistoryTerm } from "../../data/progress";
 import { liquidGlassLight } from "../../styles/glass";
 import { RootStackParamList } from "../../types/navigation";
+import { pageGutter } from "../../styles/spacing";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Word">;
 
@@ -29,7 +30,7 @@ export default function Word({ navigation, route }: Props) {
   const insets = useSafeAreaInsets();
   const category = categoryLabels[word.category][language];
   const difficulty = word.difficulty === "Beginner" ? t("beginner") : t("intermediate");
-  const horizontalMargin = Math.max(11, (width - Math.min(369, width - 22)) / 2);
+  const horizontalMargin = Math.min(pageGutter, Math.max(0, (width - 1) / 2));
 
   useEffect(() => {
     let active = true;
