@@ -9,7 +9,7 @@ import AppBackground from "@components/AppBackground";
 import GlassButton from "@components/GlassButton";
 import { RootStackParamList } from "../../types/navigation";
 import { useLanguage } from "../../context/LanguageContext";
-import { getLearnedTerms } from "../../data/progress";
+import { loadLearnedTerms } from "../../data/progress";
 import { categoryLabels, wordCatalog } from "../../data/wordCatalog";
 import { styles } from "./styles";
 import { liquidGlassLight } from "../../styles/glass";
@@ -20,9 +20,12 @@ export default function Statistics({ navigation }: Props) {
   const { language, t } = useLanguage();
   const insets = useSafeAreaInsets();
   const [learnedTerms, setLearnedTerms] = useState<string[]>([]);
+  const [progressError, setProgressError] = useState(false);
 
   const loadStatistics = useCallback(async () => {
-    setLearnedTerms(await getLearnedTerms());
+    const result = await loadLearnedTerms();
+    setProgressError(!result.ok);
+    if (result.ok) setLearnedTerms(result.data);
   }, []);
 
   useFocusEffect(useCallback(() => {
@@ -60,7 +63,7 @@ export default function Statistics({ navigation }: Props) {
           <View style={styles.line}><Text style={styles.lineLabel}>{t("beginner")}</Text><Text style={styles.lineValue}>{difficultyStats.Beginner}</Text></View>
           <View style={styles.line}><Text style={styles.lineLabel}>{t("intermediate")}</Text><Text style={styles.lineValue}>{difficultyStats.Intermediate}</Text></View>
           <Text style={styles.sectionTitle}>{t("categoryProgress")}</Text>
-          {Object.keys(categoryStats).length === 0 ? <Text style={styles.empty}>{t("reviewEmpty")}</Text> : Object.entries(categoryStats).map(([category, count]) => (
+          {progressError ? <Text accessibilityRole="alert" style={styles.empty}>{t("progressLoadError")}</Text> : Object.keys(categoryStats).length === 0 ? <Text style={styles.empty}>{t("reviewEmpty")}</Text> : Object.entries(categoryStats).map(([category, count]) => (
             <View key={category} style={styles.line}><Text style={styles.lineLabel}>{categoryLabels[category as keyof typeof categoryLabels][language]}</Text><Text style={styles.lineValue}>{count}</Text></View>
           ))}
         </View>

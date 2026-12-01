@@ -23,7 +23,7 @@ export default function BottomNav({ navigation, active }: Props) {
   };
   return <View style={[styles.container, liquidGlass, { width: navWidth, bottom: Math.max(12, insets.bottom + 12, Math.min(20, height * 0.025)) }]}>
     <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("previousScreen")} hitSlop={8} style={[styles.circle, { width: circleSize, height: circleSize, borderRadius: circleSize / 2 }]} onPress={goBack}><RotateCcw color="#FFF" size={22}/></TouchableOpacity>
-    <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("openSearch")} accessibilityState={{ selected: active === "home" }} hitSlop={8} style={[styles.circle, active === "home" && styles.active, { width: circleSize + 4, height: circleSize + 4, borderRadius: (circleSize + 4) / 2 }]} onPress={() => navigation.push("Search")}><Search color="#FFF" size={23}/></TouchableOpacity>
+    <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("openSearch")} hitSlop={8} style={[styles.circle, { width: circleSize + 4, height: circleSize + 4, borderRadius: (circleSize + 4) / 2 }]} onPress={() => navigation.navigate("Search")}><Search color="#FFF" size={23}/></TouchableOpacity>
     <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("openHistory")} accessibilityState={{ selected: active === "history" }} hitSlop={8} style={[styles.circle, active === "history" && styles.active, { width: circleSize, height: circleSize, borderRadius: circleSize / 2 }]} onPress={() => navigation.navigate("History")}><Dices color="#FFF" size={22}/></TouchableOpacity>
   </View>;
 }

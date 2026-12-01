@@ -11,13 +11,13 @@ export default function TermTable({ title, rows, variant, compact = false, embed
   const { width, height } = useWindowDimensions();
   const cardWidth = Math.max(1, Math.min(345, width - 32));
   const cardTop = top ?? (compact ? 390 : 90);
-  const cardHeight = compact ? 246 : Math.min(534, Math.max(260, height - cardTop - 110));
+  const cardHeight = compact ? Math.min(246, Math.max(190, height * 0.34)) : Math.min(534, Math.max(220, height - cardTop - 110));
   const titleBarStyle = variant === "related" ? styles.relatedTitle : variant === "history" ? styles.historyTitle : styles.resultsTitle;
   return <View style={[styles.card, liquidGlassLight, embedded ? styles.embeddedCard : { width: cardWidth, left: (width - cardWidth) / 2, top: cardTop, height: cardHeight }, embedded && { width: cardWidth, height: cardHeight }]}>
     <View style={[styles.titleBar, titleBarStyle]}>{variant === "history" && <History color="#FFF" size={20}/>}<Text style={styles.title}>{title}</Text></View>
     <View style={styles.headers}><Text style={styles.header}>{t("term")}</Text><Text style={styles.header}>{t("category")}</Text></View>
     <ScrollView style={styles.rows} contentContainerStyle={rows.length === 0 ? styles.emptyContainer : undefined} showsVerticalScrollIndicator={false} nestedScrollEnabled onScroll={(event) => onRowsScroll?.(event.nativeEvent.contentOffset.y)} scrollEventThrottle={16}>
-      {rows.length === 0 ? <Text style={styles.empty}>{t("noResults")}</Text> : rows.map((row, index) => { const term = typeof row === "string" ? row : row.term; const catalogEntry = typeof row === "string" ? wordCatalog.find((word) => word.term.toLowerCase() === term.toLowerCase()) : undefined; const category = typeof row === "string" ? categoryLabels[catalogEntry?.category ?? "Back-end"][language] : categoryLabels[row.category][language]; return <View key={`${term}-${index}`} style={styles.row}><Text style={styles.cell}>{term}</Text><Text style={styles.cell}>{category}</Text><TouchableOpacity accessibilityRole="button" accessibilityLabel={`${t("openTerm")}: ${term}`} hitSlop={6} style={styles.action} onPress={() => onRowPress?.(term)}><ArrowUpRight color="#FFF" size={14}/></TouchableOpacity></View>; })}
+      {rows.length === 0 ? <Text style={styles.empty}>{t("noResults")}</Text> : rows.map((row, index) => { const term = typeof row === "string" ? row : row.term; const catalogEntry = typeof row === "string" ? wordCatalog.find((word) => word.term.toLowerCase() === term.toLowerCase()) : undefined; const category = typeof row === "string" ? categoryLabels[catalogEntry?.category ?? "Back-end"][language] : categoryLabels[row.category][language]; return <TouchableOpacity key={`${term}-${index}`} accessibilityRole="button" accessibilityLabel={`${t("openTerm")}: ${term}`} style={styles.row} onPress={() => onRowPress?.(term)}><Text style={styles.cell}>{term}</Text><Text style={styles.cell}>{category}</Text><View pointerEvents="none" style={styles.action}><ArrowUpRight color="#FFF" size={14}/></View></TouchableOpacity>; })}
     </ScrollView>
   </View>;
 }
