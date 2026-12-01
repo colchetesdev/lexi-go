@@ -5,13 +5,15 @@ LexiGo é um aplicativo para aprender vocabulário de tecnologia em inglês, com
 ## O que o aplicativo oferece
 
 - Palavra do dia com pronúncia em áudio.
-- Catálogo pesquisável de termos técnicos, com filtros por categoria, dificuldade e progresso.
+- Catálogo pesquisável de termos técnicos, com filtros combináveis por múltiplas categorias e níveis de dificuldade, além do progresso de aprendizagem.
 - Definições, exemplos de uso e pronúncia dos termos.
 - Marcação de termos aprendidos, histórico e revisão diária.
 - Estatísticas de progresso.
 - Interface disponível em português e inglês.
 
 O progresso, o histórico e o idioma selecionado ficam salvos localmente no dispositivo.
+
+Na busca, é possível combinar várias categorias e dificuldades ao mesmo tempo. A opção “Todos” limpa a seleção do respectivo grupo; os filtros de categoria, dificuldade e progresso são aplicados em conjunto.
 
 ## Requisitos
 

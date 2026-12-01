@@ -69,6 +69,7 @@ export type TranslationKey =
   | "closeSearch"
   | "clearSearch"
   | "filterOptions"
+  | "closeFilters"
   | "saveWordError"
   | "progressLoadError";
 
@@ -143,6 +144,7 @@ export const translations: Record<"en" | "pt", Record<TranslationKey, string>> =
     closeSearch: "Close search",
     clearSearch: "Clear search",
     filterOptions: "Filter options",
+    closeFilters: "Close filters",
     saveWordError: "Could not save your progress. Please try again.",
     progressLoadError: "Could not load progress. Please reopen this screen to try again.",
     aboutCollaboratorsText: "Built with the collaboration of the LexiGo development team, teachers and collaborators of Lar Donato Flores, whose educational context guides the project’s priorities.",
@@ -217,6 +219,7 @@ export const translations: Record<"en" | "pt", Record<TranslationKey, string>> =
     closeSearch: "Fechar busca",
     clearSearch: "Limpar busca",
     filterOptions: "Opções de filtro",
+    closeFilters: "Fechar filtros",
     saveWordError: "Não foi possível salvar seu progresso. Tente novamente.",
     progressLoadError: "Não foi possível carregar o progresso. Reabra esta tela para tentar novamente.",
     aboutCollaboratorsText: "Desenvolvido com a colaboração da equipe do LexiGo, dos docentes e dos colaboradores do Lar Donato Flores, cujo contexto educacional orienta as prioridades do projeto.",

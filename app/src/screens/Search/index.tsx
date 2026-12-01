@@ -25,8 +25,8 @@ export default function Search({ navigation }: Props) {
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [category, setCategory] = useState<Category>("All");
-  const [difficulty, setDifficulty] = useState<Difficulty | "All">("All");
+  const [categories, setCategories] = useState<WordCategory[]>([]);
+  const [difficulties, setDifficulties] = useState<Difficulty[]>([]);
   const [status, setStatus] = useState<Status>("All");
   const [learnedTerms, setLearnedTerms] = useState<Set<string>>(new Set());
   const [resultsScrolled, setResultsScrolled] = useState(false);
@@ -51,16 +51,25 @@ export default function Search({ navigation }: Props) {
       const localizedCategory = categoryLabels[item.category][language];
       const localizedDifficulty = item.difficulty === "Beginner" ? t("beginner") : t("intermediate");
       const matchesQuery = !normalizedQuery || [item.term, item.category, item.difficulty, localizedCategory, localizedDifficulty].some((value) => value.toLowerCase().includes(normalizedQuery));
-      const matchesCategory = category === "All" || item.category === category;
-      const matchesDifficulty = difficulty === "All" || item.difficulty === difficulty;
+      const matchesCategory = categories.length === 0 || categories.includes(item.category);
+      const matchesDifficulty = difficulties.length === 0 || difficulties.includes(item.difficulty);
       const isLearned = learnedTerms.has(item.term.toLowerCase());
       const matchesStatus = status === "All" || (status === "Learned" ? isLearned : !isLearned);
       return matchesQuery && matchesCategory && matchesDifficulty && matchesStatus;
     });
-  }, [category, difficulty, language, learnedTerms, query, status, t]);
+  }, [categories, difficulties, language, learnedTerms, query, status, t]);
 
-  const activeFilterCount = Number(category !== "All") + Number(difficulty !== "All") + Number(status !== "All");
-  const resultsTop = filtersOpen ? Math.min(390, Math.max(360, height - 250)) : 220;
+  const activeFilterCount = categories.length + difficulties.length + Number(status !== "All");
+  const toggleCategory = (value: Category) => {
+    if (value === "All") { setCategories([]); return; }
+    setCategories((current) => current.includes(value) ? current.filter((item) => item !== value) : [...current, value]);
+  };
+  const toggleDifficulty = (value: Difficulty | "All") => {
+    if (value === "All") { setDifficulties([]); return; }
+    setDifficulties((current) => current.includes(value) ? current.filter((item) => item !== value) : [...current, value]);
+  };
+  const snapToGrid = (value: number) => Math.round(value / 4) * 4;
+  const resultsTop = filtersOpen ? snapToGrid(Math.min(392, Math.max(360, height - 248))) : 220;
   const handleResultsScroll = (offsetY: number) => {
     const nextScrolled = offsetY > 8;
     if (nextScrolled && !resultsScrolled) setFiltersOpen(false);
@@ -71,16 +80,17 @@ export default function Search({ navigation }: Props) {
     <Header />
     <View pointerEvents="none" style={styles.overlay}/>
     <View style={[styles.searchBox, liquidGlass]}><TextInput value={query} onChangeText={setQuery} placeholder={t("searchWord")} placeholderTextColor="#E3E3E3" style={styles.input} accessibilityLabel={t("searchWord")} returnKeyType="search"/>{query.length > 0 && <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("clearSearch")} hitSlop={6} style={styles.clearSearch} onPress={() => setQuery("")}><X color="#FFF" size={18}/></TouchableOpacity>}<SearchIcon color="#FFF" size={19}/></View>
-    {!resultsScrolled && <TouchableOpacity accessibilityRole="button" accessibilityLabel={`${t("filterOptions")}${activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}`} accessibilityState={{ expanded: filtersOpen }} style={styles.filter} onPress={() => setFiltersOpen((open) => !open)}><Text style={styles.filterText}>{t("applyFilters")}{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}</Text><SlidersHorizontal color="#FFF" size={20}/></TouchableOpacity>}
+    {!resultsScrolled && <TouchableOpacity accessibilityRole="button" accessibilityLabel={`${t("filterOptions")}${activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}`} accessibilityState={{ expanded: filtersOpen }} style={[styles.filter, liquidGlass]} onPress={() => setFiltersOpen((open) => !open)}><Text style={styles.filterText}>{t("applyFilters")}{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}</Text><SlidersHorizontal color="#FFF" size={20}/></TouchableOpacity>}
     {filtersOpen && !resultsScrolled && <View style={[styles.filterPanel, liquidGlassLight]}>
+      <View style={styles.panelHeading}><Text style={styles.filterTitle}>{t("filterOptions")}</Text><TouchableOpacity accessibilityRole="button" accessibilityLabel={t("closeFilters")} hitSlop={8} style={styles.panelClose} onPress={() => setFiltersOpen(false)}><X color="#FFF" size={18}/></TouchableOpacity></View>
       <Text style={styles.filterLabel}>{t("category")}</Text>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipScroller} contentContainerStyle={styles.chips}>{(["All", ...wordCategories] as Category[]).map((value) => { const label = value === "All" ? t("all") : categoryLabels[value][language]; return <TouchableOpacity key={value} accessibilityRole="button" accessibilityLabel={`${t("category")}: ${label}`} accessibilityState={{ selected: category === value }} onPress={() => setCategory(value)} style={[styles.chip, category === value && styles.selectedChip]}><Text style={[styles.chipText, category === value && styles.selectedChipText]}>{label}</Text></TouchableOpacity>; })}</ScrollView>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipScroller} contentContainerStyle={styles.chips}>{(["All", ...wordCategories] as Category[]).map((value) => { const label = value === "All" ? t("all") : categoryLabels[value][language]; const selected = value === "All" ? categories.length === 0 : categories.includes(value); return <TouchableOpacity key={value} accessibilityRole="button" accessibilityLabel={`${t("category")}: ${label}`} accessibilityState={{ selected }} onPress={() => toggleCategory(value)} style={[styles.chip, selected && styles.selectedChip]}><Text style={[styles.chipText, selected && styles.selectedChipText]}>{label}</Text></TouchableOpacity>; })}</ScrollView>
       <Text style={styles.filterLabel}>{t("difficulty")}</Text>
-      <View style={styles.chips}>{(["All", "Beginner", "Intermediate"] as const).map((value) => { const label = value === "All" ? t("all") : value === "Beginner" ? t("beginner") : t("intermediate"); return <TouchableOpacity key={value} accessibilityRole="button" accessibilityLabel={`${t("difficulty")}: ${label}`} accessibilityState={{ selected: difficulty === value }} onPress={() => setDifficulty(value)} style={[styles.chip, difficulty === value && styles.selectedChip]}><Text style={[styles.chipText, difficulty === value && styles.selectedChipText]}>{label}</Text></TouchableOpacity>; })}</View>
+      <View style={styles.chips}>{(["All", "Beginner", "Intermediate"] as const).map((value) => { const label = value === "All" ? t("all") : value === "Beginner" ? t("beginner") : t("intermediate"); const selected = value === "All" ? difficulties.length === 0 : difficulties.includes(value); return <TouchableOpacity key={value} accessibilityRole="button" accessibilityLabel={`${t("difficulty")}: ${label}`} accessibilityState={{ selected }} onPress={() => toggleDifficulty(value)} style={[styles.chip, selected && styles.selectedChip]}><Text style={[styles.chipText, selected && styles.selectedChipText]}>{label}</Text></TouchableOpacity>; })}</View>
       <Text style={styles.filterLabel}>{t("status")}</Text>
       <View style={styles.chips}>{(["All", "Learned", "NotLearned"] as const).map((value) => { const label = value === "All" ? t("allStatus") : value === "Learned" ? t("learnedStatus") : t("notLearnedStatus"); return <TouchableOpacity key={value} accessibilityRole="button" accessibilityLabel={`${t("status")}: ${label}`} accessibilityState={{ selected: status === value }} onPress={() => setStatus(value)} style={[styles.chip, status === value && styles.selectedChip]}><Text style={[styles.chipText, status === value && styles.selectedChipText]}>{label}</Text></TouchableOpacity>; })}</View>
     </View>}
     <TermTable title={t("results")} variant="results" top={resultsTop} rows={filteredTerms} onRowPress={(term) => navigation.navigate("Word", { term })} onRowsScroll={handleResultsScroll} />
-    <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("closeSearch")} hitSlop={8} style={[styles.close, { bottom: Math.max(90, insets.bottom + 70) }]} onPress={() => navigation.navigate("Home")}><X color="#FFF" size={24}/></TouchableOpacity>
+    <TouchableOpacity accessibilityRole="button" accessibilityLabel={t("closeSearch")} hitSlop={8} style={[styles.close, liquidGlass, { bottom: Math.max(88, snapToGrid(insets.bottom + 68)) }]} onPress={() => navigation.navigate("Home")}><X color="#FFF" size={24}/></TouchableOpacity>
   </AppBackground></Animated.View>;
 }
