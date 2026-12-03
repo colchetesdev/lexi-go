@@ -4,7 +4,6 @@
     "strict": true,
     "paths": {
       "@components/*": ["./src/components/*"],
-      "@types/*": ["./src/types/*"],
       "@screens/*": ["./src/screens/*"],
       "@assets/*": ["./assets/*"],
       "@routes/*": ["./src/routes/*"]

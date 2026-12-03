@@ -9,7 +9,7 @@ import AppBackground from "@components/AppBackground";
 import GlassButton from "@components/GlassButton";
 import { RootStackParamList } from "../../types/navigation";
 import { useLanguage } from "../../context/LanguageContext";
-import { getDailyReviewWords, getLearnedTerms } from "../../data/progress";
+import { getDailyReviewWords, getLearnedTerms, getReviewedTermsForToday, markTermsReviewed } from "../../data/progress";
 import { categoryLabels, CatalogWord } from "../../data/wordCatalog";
 import { styles } from "./styles";
 import { liquidGlassLight } from "../../styles/glass";
@@ -22,7 +22,8 @@ export default function Review({ navigation }: Props) {
   const [reviewWords, setReviewWords] = useState<CatalogWord[]>([]);
 
   const loadReview = useCallback(async () => {
-    setReviewWords(getDailyReviewWords(await getLearnedTerms()));
+    const [learnedTerms, reviewedTerms] = await Promise.all([getLearnedTerms(), getReviewedTermsForToday()]);
+    setReviewWords(getDailyReviewWords(learnedTerms, new Date(), reviewedTerms));
   }, []);
 
   useFocusEffect(useCallback(() => {
@@ -42,7 +43,10 @@ export default function Review({ navigation }: Props) {
           <Text style={styles.title}>{t("dailyReview")}</Text>
           <Text style={styles.description}>{t("reviewDescription")}</Text>
           {reviewWords.length === 0 ? <Text style={styles.empty}>{t("reviewEmpty")}</Text> : reviewWords.map((word) => (
-            <TouchableOpacity key={word.term} accessibilityRole="button" accessibilityLabel={`${t("openTerm")}: ${word.term}`} style={styles.row} onPress={() => navigation.navigate("Word", { term: word.term })}>
+            <TouchableOpacity key={word.term} accessibilityRole="button" accessibilityLabel={`${t("openTerm")}: ${word.term}`} style={styles.row} onPress={() => {
+              void markTermsReviewed([word.term]);
+              navigation.navigate("Word", { term: word.term });
+            }}>
               <View style={styles.rowText}>
                 <Text style={styles.term}>{word.term}</Text>
                 <Text style={styles.category}>{categoryLabels[word.category][language]}</Text>

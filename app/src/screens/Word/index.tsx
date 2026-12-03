@@ -15,6 +15,7 @@ import { categoryLabels } from "../../data/wordCatalog";
 import { recordHistoryTerm } from "../../data/progress";
 import { liquidGlassLight } from "../../styles/glass";
 import { RootStackParamList } from "../../types/navigation";
+import { pageGutter } from "../../styles/spacing";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Word">;
 
@@ -23,12 +24,13 @@ export default function Word({ navigation, route }: Props) {
   const word = getWordByTerm(route.params?.term);
   const [marked, setMarked] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState(false);
   const checkScale = useState(() => new Animated.Value(1))[0];
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const category = categoryLabels[word.category][language];
   const difficulty = word.difficulty === "Beginner" ? t("beginner") : t("intermediate");
-  const horizontalMargin = Math.max(11, (width - Math.min(369, width - 22)) / 2);
+  const horizontalMargin = Math.min(pageGutter, Math.max(0, (width - 1) / 2));
 
   useEffect(() => {
     let active = true;
@@ -54,9 +56,9 @@ export default function Word({ navigation, route }: Props) {
     if (saving || marked) return;
 
     const nextMarked = true;
-    let completionAnimationPending = false;
     setSaving(true);
     setMarked(nextMarked);
+    setSaveError(false);
 
     try {
       const stored = await AsyncStorage.getItem("@marked_words");
@@ -70,19 +72,18 @@ export default function Word({ navigation, route }: Props) {
 
       await AsyncStorage.setItem("@marked_words", JSON.stringify(updatedWords));
       if (nextMarked) {
-        completionAnimationPending = true;
         Animated.sequence([
           Animated.timing(checkScale, { toValue: 1.22, duration: 160, useNativeDriver: true }),
           Animated.spring(checkScale, { toValue: 1, useNativeDriver: true, speed: 24, bounciness: 6 }),
-        ]).start(({ finished }) => {
-          setSaving(false);
-          if (finished) navigation.navigate("Home");
-        });
+        ]).start();
+        setSaving(false);
+        navigation.navigate("Home");
       }
     } catch {
       setMarked(marked);
+      setSaveError(true);
     } finally {
-      if (!completionAnimationPending) setSaving(false);
+      setSaving(false);
     }
   };
 
@@ -99,12 +100,12 @@ export default function Word({ navigation, route }: Props) {
           <Text style={styles.word} numberOfLines={1} adjustsFontSizeToFit>{word.term}</Text>
           <View style={styles.pronunciation}>
             <Text style={styles.phonetic} numberOfLines={1} adjustsFontSizeToFit>{word.phonetic}</Text>
-            <GlassButton accessibilityLabel={t("playPronunciation")} size={48} onPress={() => Speech.speak(word.term, { language: language === "pt" ? "pt-BR" : "en-US" })}>
+            <GlassButton accessibilityLabel={t("playPronunciation")} size={48} onPress={() => Speech.speak(word.term, { language: "en-US" })}>
               <Volume2 color="#FFF" size={24}/>
             </GlassButton>
           </View>
         </View>
-        <View style={[styles.card, liquidGlassLight, { marginHorizontal: horizontalMargin }]}>
+        <View style={[styles.card, liquidGlassLight, { marginHorizontal: horizontalMargin, minHeight: Math.min(440, Math.max(360, height - insets.top - insets.bottom - 200)) }]}>
           <Text style={styles.cardTitle}>{t("definition")}</Text>
           <View style={styles.cardBody}>
             <Text style={styles.definition}>{word.definition[language]}</Text>
@@ -120,6 +121,7 @@ export default function Word({ navigation, route }: Props) {
             >
               {marked ? <BadgeCheck color="#FFF" size={25}/> : <Check color="#FFF" size={24}/>}
             </TouchableOpacity>
+            {saveError && <Text accessibilityRole="alert" style={styles.meta}>{t("saveWordError")}</Text>}
             <Text style={styles.meta}>{t("category")}: {category}</Text>
             <Text style={styles.meta}>{t("difficulty")}: {difficulty}</Text>
           </View>
